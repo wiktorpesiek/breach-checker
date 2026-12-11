@@ -2,13 +2,20 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"          # jedyny port opublikowany na hoście
+      - "8080:80"          # jedyny port opublikowany na hoscie
     depends_on:
       backend:
-        condition: service_healthy   # czekaj, aż backend odpowiada na /health
+        condition: service_healthy
 
   backend:
     build: ./backend
+    read_only: true               # system plikow kontenera tylko do odczytu
+    cap_drop:
+      - ALL                       # odebranie wszystkich uprawnien jadra (capabilities)
+    security_opt:
+      - no-new-privileges:true    # proces nie moze zyskac uprawnien (np. przez setuid)
+    tmpfs:
+      - /tmp
     environment:
       DB_HOST: db
       DB_NAME: ${POSTGRES_DB}
